@@ -3,10 +3,18 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Stargazers log</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A log of starred GitHub repositories.">
+    <title>Starred repositories</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
   </head>
   <body>
-    <h1>Stargazers log</h1>
-    <p>A log of the repositories I've starred.</p>
+    <main>
+      <h1>Starred repositories</h1>
+      <p class="intro">A log of repositories I've starred on GitHub.</p>
+      <ul id="repositories" class="repository-list" aria-label="Starred repositories"></ul>
+      <p id="status" role="status" aria-live="polite">Loading starred repositories…</p>
+    </main>
   </body>
 </html>
