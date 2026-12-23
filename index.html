@@ -8,16 +8,237 @@
     <title>Starred repositories</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
-  </head>
-  <body>
+   <style>
+        :root {
+            color-scheme: dark;
+            --night: #080d1b;
+            --surface: #10182a;
+            --surface-light: #172239;
+            --text: #f5f3ec;
+            --muted: #a6b0c4;
+            --accent: #d8fa76;
+            --line: rgba(235, 241, 255, .14);
+            --serif: Georgia, "Times New Roman", serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--night);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+        }
+        a { color: inherit; text-decoration: none; }
+        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+        .wrap { width: min(1140px, calc(100% - 48px)); margin-inline: auto; }
+
+        .site-header {
+            position: relative;
+            z-index: 2;
+            border-bottom: 1px solid var(--line);
+            background: rgba(8, 13, 27, .92);
+        }
+        .nav-row { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+        .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; white-space: nowrap; }
+        .brand-mark { color: var(--accent); font-size: 25px; line-height: 1; }
+        .nav-links { display: flex; align-items: center; gap: 30px; margin: 0; padding: 0; list-style: none; }
+        .nav-links a { color: #d5d9e3; font-size: 13px; transition: color .2s ease; }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-cta, .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--accent); border-radius: 3px; padding: 11px 17px; color: var(--night); background: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .04em; transition: transform .2s ease, background .2s ease; }
+        .nav-cta:hover, .button:hover { transform: translateY(-2px); background: #e5ff9c; }
+
+        .hero {
+            position: relative;
+            display: flex;
+            min-height: 620px;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(90deg, rgba(8, 13, 27, .97) 0%, rgba(8, 13, 27, .83) 43%, rgba(8, 13, 27, .15) 100%),
+                radial-gradient(ellipse at 76% 45%, #495679 0%, #202943 27%, #10182b 52%, #080d1b 76%);
+        }
+        .hero::before, .hero::after { position: absolute; content: ""; pointer-events: none; }
+        .hero::before { inset: 0; opacity: .65; background-image: radial-gradient(1px 1px at 12% 18%, #fff 99%, transparent), radial-gradient(1px 1px at 63% 23%, #fff 99%, transparent), radial-gradient(2px 2px at 78% 14%, #d8fa76 99%, transparent), radial-gradient(1px 1px at 54% 70%, #fff 99%, transparent), radial-gradient(1px 1px at 91% 60%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 82%, #fff 99%, transparent), radial-gradient(1px 1px at 39% 41%, #fff 99%, transparent), radial-gradient(1px 1px at 24% 78%, #fff 99%, transparent); }
+        .hero::after { width: 380px; height: 380px; right: 10%; top: 50%; transform: translateY(-50%); border-radius: 50%; border: 1px solid rgba(216, 250, 118, .32); box-shadow: 0 0 90px rgba(121, 151, 229, .18), inset 0 0 80px rgba(96, 117, 183, .2); }
+        .hero-content { position: relative; z-index: 1; max-width: 610px; padding-block: 90px; }
+        .eyebrow { margin: 0 0 19px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+        h1, h2, h3, p { margin-top: 0; }
+        h1 { max-width: 620px; margin-bottom: 21px; font-family: var(--serif); font-size: clamp(48px, 7vw, 82px); font-weight: 400; letter-spacing: -.045em; line-height: .99; }
+        h1 em { color: var(--accent); font-weight: 400; }
+        .hero-copy { max-width: 470px; margin-bottom: 30px; color: #c0c8d6; font-size: 16px; }
+        .hero-actions { display: flex; align-items: center; gap: 25px; flex-wrap: wrap; }
+        .text-link { color: var(--text); font-size: 13px; border-bottom: 1px solid rgba(245, 243, 236, .5); padding-bottom: 3px; }
+        .text-link:hover { color: var(--accent); border-color: var(--accent); }
+        .hero-note { position: absolute; z-index: 1; right: 0; bottom: 32px; color: #c0c8d6; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+
+        .ticker { border-block: 1px solid var(--line); background: #0c1322; }
+        .ticker-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 62px; }
+        .ticker-label { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+        .ticker p { margin: 0; color: #c6ccda; font-family: var(--serif); font-size: 15px; }
+        .ticker a { color: var(--text); font-size: 12px; white-space: nowrap; }
+
+        section { scroll-margin-top: 25px; }
+        .section { padding-block: 100px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 37px; }
+        .section-heading h2 { margin: 0; font-family: var(--serif); font-size: clamp(34px, 5vw, 48px); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; }
+        .section-heading > p { max-width: 345px; margin: 0; color: var(--muted); font-size: 14px; }
+        .feature-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; }
+        .feature-card { min-height: 265px; display: flex; flex-direction: column; justify-content: space-between; padding: 25px; border: 1px solid var(--line); background: linear-gradient(145deg, rgba(255,255,255,.045), transparent 70%), var(--surface); transition: border-color .2s ease, transform .2s ease; }
+        .feature-card:hover { transform: translateY(-4px); border-color: rgba(216, 250, 118, .55); }
+        .card-number { color: var(--accent); font-size: 11px; letter-spacing: .15em; }
+        .card-icon { font-size: 27px; }
+        .feature-card h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 24px; font-weight: 400; }
+        .feature-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+        .field-notes { padding-block: 82px; background: #10182a; }
+        .notes-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items: center; }
+        .notes-art { position: relative; min-height: 355px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(circle at 55% 48%, #343d60 0 11%, #1d2945 12% 25%, transparent 26%), radial-gradient(ellipse at 53% 53%, #293653, #111a2e 61%, #0d1423); }
+        .notes-art::before { position: absolute; inset: 14%; content: ""; border: 1px solid rgba(216,250,118,.34); border-radius: 50%; transform: rotate(-27deg) scaleY(.55); }
+        .notes-art::after { position: absolute; content: "✦"; top: 17%; right: 23%; color: var(--accent); font-size: 22px; }
+        .art-caption { position: absolute; left: 20px; bottom: 16px; color: #c0c8d6; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+        .notes-copy h2 { margin-bottom: 18px; font-family: var(--serif); font-size: clamp(36px, 5vw, 52px); font-weight: 400; line-height: 1.05; }
+        .notes-copy > p:not(.eyebrow) { margin-bottom: 25px; color: var(--muted); font-size: 14px; }
+        .note-list { margin: 0 0 28px; padding: 0; list-style: none; }
+        .note-list li { padding: 11px 0; border-top: 1px solid var(--line); color: #d9deea; font-size: 13px; }
+        .note-list li::before { content: "↗"; margin-right: 12px; color: var(--accent); }
+
+        .community { padding-block: 88px; text-align: center; background: radial-gradient(ellipse at 50% 100%, #1c2940, transparent 65%); }
+        .community h2 { max-width: 650px; margin: 0 auto 15px; font-family: var(--serif); font-size: clamp(36px, 5vw, 54px); font-weight: 400; line-height: 1.08; }
+        .community > .wrap > p:not(.eyebrow) { max-width: 490px; margin: 0 auto 26px; color: var(--muted); font-size: 14px; }
+
+        .site-footer { padding-block: 35px; border-top: 1px solid var(--line); }
+        .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+        .footer-brand { color: #dce1eb; font-size: 12px; }
+        .footer-links { display: flex; gap: 22px; padding: 0; margin: 0; list-style: none; }
+        .footer-links a, .copyright { color: var(--muted); font-size: 11px; }
+        .copyright { margin: 0; }
+
+        @media (max-width: 760px) {
+            .wrap { width: min(100% - 36px, 600px); }
+            .nav-row { min-height: 72px; flex-wrap: wrap; gap: 10px; padding-block: 13px; }
+            .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 12px; }
+            .nav-links a { font-size: 12px; }
+            .nav-cta { padding: 9px 12px; font-size: 11px; }
+            .hero { min-height: 565px; }
+            .hero::after { width: 270px; height: 270px; right: -70px; top: 27%; }
+            .hero-content { padding-block: 80px; }
+            .hero-note { display: none; }
+            .ticker-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 15px; gap: 4px; }
+            .ticker a { margin-top: 4px; }
+            .section { padding-block: 70px; }
+            .section-heading { align-items: flex-start; flex-direction: column; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .feature-card { min-height: 220px; }
+            .notes-layout { grid-template-columns: 1fr; gap: 35px; }
+            .notes-art { min-height: 280px; }
+            .footer-row { align-items: flex-start; flex-direction: column; }
+            .footer-links { flex-wrap: wrap; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="wrap nav-row" aria-label="Main navigation">
+            <a class="brand" href="#home" aria-label="Stargazers Log home"><span class="brand-mark" aria-hidden="true">✳</span> Stargazers Log</a>
+            <ul class="nav-links">
+                <li><a href="#explore">Explore</a></li>
+                <li><a href="#field-notes">Field notes</a></li>
+                <li><a href="#about">Our story</a></li>
+            </ul>
+            <a class="nav-cta" href="#explore">Start looking <span aria-hidden="true">↗</span></a>
+        </nav>
+    </header>
+
     <main>
-      <h1>Starred repositories</h1>
-      <p class="intro">A log of repositories I've starred on GitHub.</p>
-      <ul id="repositories" class="repository-list" aria-label="Starred repositories"></ul>
-      <p id="status" role="status" aria-live="polite">Loading starred repositories…</p>
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div class="wrap hero-content">
+                <p class="eyebrow">A little closer to the cosmos</p>
+                <h1 id="hero-title">The night sky<br>is <em>yours</em> to explore.</h1>
+                <p class="hero-copy">A field guide for the curious. Find your next constellation, learn the stories above us, and make a habit of looking up.</p>
+                <div class="hero-actions">
+                    <a class="button" href="#explore">Explore the sky <span aria-hidden="true">→</span></a>
+                    <a class="text-link" href="#field-notes">Read the field notes</a>
+                </div>
+            </div>
+            <p class="hero-note wrap">Somewhere, under the same sky — 40° 42′ N</p>
+        </section>
+
+        <aside class="ticker" aria-label="This month's sky highlight">
+            <div class="wrap ticker-inner">
+                <span class="ticker-label">This month's sky</span>
+                <p>Look west after dusk: bright Venus is putting on a show.</p>
+                <a href="#field-notes">Get the viewing guide <span aria-hidden="true">→</span></a>
+            </div>
+        </aside>
+
+        <section class="section" id="explore" aria-labelledby="explore-title">
+            <div class="wrap">
+                <div class="section-heading">
+                    <div><p class="eyebrow">Your sky, decoded</p><h2 id="explore-title">Begin with a wonder.</h2></div>
+                    <p>No telescope or astronomy degree required. Just a little curiosity and a clear patch of sky.</p>
+                </div>
+                <div class="feature-grid">
+                    <a class="feature-card" href="#field-notes">
+                        <span class="card-number">01 / FIND YOUR BEARINGS</span><span class="card-icon" aria-hidden="true">✧</span>
+                        <div><h3>Read the constellations</h3><p>Meet the familiar shapes and discover the stories written between the stars.</p></div>
+                    </a>
+                    <a class="feature-card" href="#field-notes">
+                        <span class="card-number">02 / LOOK CLOSER</span><span class="card-icon" aria-hidden="true">☾</span>
+                        <div><h3>Follow the Moon</h3><p>Track its phases, find its craters, and see our nearest neighbor anew.</p></div>
+                    </a>
+                    <a class="feature-card" href="#field-notes">
+                        <span class="card-number">03 / GO OUTSIDE</span><span class="card-icon" aria-hidden="true">✦</span>
+                        <div><h3>Plan a skywatch</h3><p>Simple tips to help you choose a spot, settle in, and catch the best of tonight.</p></div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="field-notes" id="field-notes" aria-labelledby="notes-title">
+            <div class="wrap notes-layout">
+                <div class="notes-art" role="img" aria-label="An illustrated orbit around a distant planet">
+                    <span class="art-caption">Field note no. 08 — The pale blue dot</span>
+                </div>
+                <div class="notes-copy">
+                    <p class="eyebrow">From the field notes</p>
+                    <h2 id="notes-title">Make a ritual of looking up.</h2>
+                    <p>The best way to know the night sky is to return to it. Start small: pick one bright object, notice where it is, and come back tomorrow.</p>
+                    <ul class="note-list">
+                        <li>Give your eyes 20 minutes to adjust to the dark.</li>
+                        <li>Bring a warm layer and leave bright screens behind.</li>
+                        <li>Use a red light to keep your night vision.</li>
+                    </ul>
+                    <a class="text-link" href="#about">A note from our astronomers&nbsp; →</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="community" id="about" aria-labelledby="community-title">
+            <div class="wrap">
+                <p class="eyebrow">Made for the endlessly curious</p>
+                <h2 id="community-title">The universe feels bigger when we look together.</h2>
+                <p>Stargazers Log is your friendly companion for a lifetime of small discoveries beneath one very big sky.</p>
+                <a class="button" href="#explore">Find your next wonder <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
     </main>
-<h1>Hello worlded pleas help e</h1>
-<h2>my second heading</h2>
-<h3>my third heading</h3>
-  </body>
+
+    <footer class="site-footer">
+        <div class="wrap footer-row">
+            <a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">✳</span> Stargazers Log</a>
+            <ul class="footer-links">
+                <li><a href="#explore">Explore</a></li>
+                <li><a href="#field-notes">Field notes</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="mailto:hello@stargazerslog.example">Contact</a></li>
+            </ul>
+            <p class="copyright">© 2025 Stargazers Log. Keep looking up.</p>
+        </div>
+    </footer>
+</body>
 </html>
